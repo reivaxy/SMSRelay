@@ -100,37 +100,7 @@ bool ModuleManager::registerModule(const IPAddress &ip, const String &mac, const
     _modules[freeSlot].timestamp = now;
     _modules[freeSlot].lastUpdateMs = millis();
     _modules[freeSlot].lastCheckMs = 0;
-    _modules[freeSlot].reportedAlerts = "";
     return true;
-}
-
-void ModuleManager::reportModuleAlerts(const String &mac, JsonObjectConst status) {
-    String normalizedMac = normalizeMac(mac);
-    for (size_t i = 0; i < MAX_MODULES; i++) {
-        Module &mod = _modules[i];
-        if (!mod.used || normalizedMac != mod.mac) continue;
-
-        JsonObjectConst module = status["module"].as<JsonObjectConst>();
-        String messages;
-        if (module["alert"] | false) {
-            for (JsonPairConst entry : module) {
-                if (!entry.value().is<JsonObjectConst>()) continue;
-                const char *message = entry.value()["alertMsg"] | "";
-                if (message[0] == '\0') continue;
-                if (messages.length() > 0) messages += "\n";
-                messages += message;
-            }
-            if (messages.length() == 0) messages = "Module reports an alert";
-        }
-
-        if (messages == mod.reportedAlerts) return;
-        mod.reportedAlerts = messages;
-        if (messages.length() > 0) {
-            String label = mod.name[0] != '\0' ? String(mod.name) : String(mod.mac);
-            _alertManager.sendNotification("Alert " + label, "Alert " + label + ": " + messages);
-        }
-        return;
-    }
 }
 
 bool ModuleManager::removeModule(const String &mac) {
@@ -218,7 +188,6 @@ int ModuleManager::fetchModuleStatus(const IPAddress &ip, String &body) {
                 String name = doc["name"] | _modules[i].name;
                 String type = doc["type"] | _modules[i].type;
                 registerModule(updatedIp, mac, name, type, doc["module"]["alert"] | false);
-                reportModuleAlerts(mac, doc.as<JsonObjectConst>());
                 break;
             }
         }

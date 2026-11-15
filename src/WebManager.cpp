@@ -341,16 +341,12 @@ void WebManager::handleClient(WiFiClient client) {
         }
 
         sendResponse(client, status, contentType, response);
-        // Acknowledge the ping before potentially slow SMS/Pushover delivery.
-        if (status == "200 OK") {
-            _moduleManager.reportModuleAlerts(mac, doc.as<JsonObjectConst>());
-        }
         return;
     }
 
-    // Handle POST /api/alerte (no access token required)
+    // Handle POST /api/alert (no access token required)
     // Body: {"module":"<name>","text":"<message>"}
-    if (method == "POST" && path == "/api/alerte") {
+    if (method == "POST" && path == "/api/alert") {
         String postBody = readRequestBody(client, request, 1024);
 
         String status = "200 OK";
@@ -360,7 +356,7 @@ void WebManager::handleClient(WiFiClient client) {
         String module = doc["module"] | "";
         String text = doc["text"] | "";
         if (err || module.length() == 0 || text.length() == 0) {
-            log_w("[WEB] Invalid alerte request");
+            log_w("[WEB] Invalid alert request");
             status = "400 Bad Request";
             response = "{\"status\":\"error\",\"message\":\"Expected JSON with module and text\"}";
         } else {

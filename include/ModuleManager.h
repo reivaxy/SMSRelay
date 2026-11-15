@@ -1,7 +1,6 @@
 #pragma once
 #include <Arduino.h>
 #include <WiFi.h>
-#include <ArduinoJson.h>
 
 // Forward declarations
 class ClockManager;
@@ -30,7 +29,6 @@ public:
         bool      used;
         bool      failed;         // Last status check failed (alert already raised)
         bool      alert;          // Last status reported module.alert == true
-        String    reportedAlerts; // Last reported alert messages, cleared on recovery
     };
 
     ModuleManager(ClockManager &clockManager, AlertManager &alertManager);
@@ -38,11 +36,9 @@ public:
     // Canonical MAC address, or an empty string if invalid
     static String normalizeMac(const String &mac);
 
-    // Update an existing MAC's IP/status, or add a new module; false if invalid/full
+    // Update an existing MAC's IP/status, or add a new module; false if invalid/full.
+    // Status updates only refresh the registry and alert indicator, never send notifications.
     bool registerModule(const IPAddress &ip, const String &mac, const String &name, const String &type, bool alert);
-
-    // Report new/changed alerts from either a ping or a fetched status payload
-    void reportModuleAlerts(const String &mac, JsonObjectConst status);
 
     // Remove a module by its stable MAC identity
     bool removeModule(const String &mac);

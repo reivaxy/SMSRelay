@@ -47,11 +47,11 @@ state and last-ping time instead of adding a duplicate. MAC addresses are normal
 to uppercase colon-separated form; missing or invalid MAC addresses are rejected
 with HTTP 400. A full module table returns HTTP 503 for a new module.
 The ping response still provides the relay name and fallback access-point credentials.
-When `module.alert` is true, the relay reports the nested `alertMsg` messages via
-SMS and Pushover, using the same notification delivery as `/api/alerte`. Unchanged
-messages are not reported again on each ping. A clear status re-arms reporting,
-and changed alert messages are reported immediately. Fetched statuses use the same
-handling. An alert without message details is reported with a generic message.
+Ping payloads only update the module list, including the `module.alert` indicator;
+they never trigger SMS or Pushover notifications, even when they contain alerts.
+Fetched statuses also only refresh the module data and alert indicator.
+To send a module notification via SMS and Pushover, POST to `/api/alert` with
+`{"module":"<name>","text":"<message>"}`.
 
 Every 60 seconds, the relay scans the module list. Only modules whose last successful
 update is more than 5 minutes 30 seconds old are queried at `/api/status`. A valid
